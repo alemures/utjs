@@ -937,6 +937,26 @@ describe('utjs', () => {
       expect(calls).toBe(2);
     });
 
+    it('should cache results by the custom key generator', () => {
+      let calls = 0;
+      const memoized = ut.memoize(
+        /**
+         * @param {number} number
+         * @param {string} suffix
+         */
+        (number, suffix) => {
+          calls++;
+          return `${number}-${suffix}`;
+        },
+        (_number, suffix) => String(suffix),
+      );
+
+      expect(memoized(1, 'first')).toBe('1-first');
+      expect(memoized(2, 'first')).toBe('1-first');
+      expect(memoized(1, 'second')).toBe('1-second');
+      expect(calls).toBe(2);
+    });
+
     it('should clear its cache when it reaches the maximum size', () => {
       let calls = 0;
       const memoized = ut.memoize(
